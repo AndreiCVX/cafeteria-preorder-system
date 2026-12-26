@@ -28,14 +28,8 @@ if (!sessionSecret) {
 function buildSessionStore() {
   if (process.env.NODE_ENV === 'test') return undefined;
   const MySQLStore = require('express-mysql-session')(session);
-  return new MySQLStore({
-    host: process.env.DB_HOST || 'localhost',
-    port: Number(process.env.DB_PORT || 3306),
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'cafeteria_preorder',
-    ssl: process.env.DB_SSL === 'true' ? {} : undefined
-  });
+  // Reuse the app's own pool (config/db.js) so the store gets the same TLS and connection settings
+  return new MySQLStore({}, require('./config/db'));
 }
 
 // Behind the host's HTTPS proxy, trust it so secure cookies work
@@ -49,6 +43,18 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // Used by the automated tests and uptime checks; needs no session or database
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
+
+// Safe defaults, so the error page can still render if the session store itself fails
+app.use((req, res, next) => {
+  res.locals.currentUser = null;
+  res.locals.flash = null;
+  res.locals.cartCount = 0;
+  res.locals.errors = [];
+  res.locals.old = {};
+  res.locals.csrfToken = '';
+  res.locals.path = req.originalUrl.split('?')[0];
+  next();
+});
 
 app.use(
   session({
