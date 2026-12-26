@@ -1,5 +1,6 @@
 require('dotenv').config();
 const path = require('path');
+const crypto = require('crypto');
 const express = require('express');
 const session = require('express-session');
 
@@ -7,26 +8,61 @@ const authRoutes = require('./routes/authRoutes');
 const menuRoutes = require('./routes/menuRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const refreshUser = require('./middleware/refreshUser');
+const csrf = require('./middleware/csrf');
 
 const app = express();
 
-if (!process.env.SESSION_SECRET) {
-  console.warn('WARNING: SESSION_SECRET is not set. Copy .env.example to .env first.');
+const isProduction = process.env.NODE_ENV === 'production';
+
+// No secret is written in the source. In production the host must provide one.
+let sessionSecret = process.env.SESSION_SECRET;
+if (!sessionSecret) {
+  if (isProduction) throw new Error('SESSION_SECRET is not set. Add it to the host\'s environment settings.');
+  console.warn('WARNING: SESSION_SECRET is not set, so sessions reset on every restart. Copy .env.example to .env first.');
+  sessionSecret = crypto.randomBytes(32).toString('hex');
 }
+
+// Sessions live in MySQL so users stay logged in across restarts and deploys.
+// Tests (NODE_ENV=test) use the default memory store, so they need no extra table.
+function buildSessionStore() {
+  if (process.env.NODE_ENV === 'test') return undefined;
+  const MySQLStore = require('express-mysql-session')(session);
+  return new MySQLStore({
+    host: process.env.DB_HOST || 'localhost',
+    port: Number(process.env.DB_PORT || 3306),
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASSWORD || '',
+    database: process.env.DB_NAME || 'cafeteria_preorder',
+    ssl: process.env.DB_SSL === 'true' ? {} : undefined
+  });
+}
+
+// Behind the host's HTTPS proxy, trust it so secure cookies work
+if (isProduction) app.set('trust proxy', 1);
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Used by the automated tests and uptime checks; needs no session or database
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
+
 app.use(
   session({
-    secret: process.env.SESSION_SECRET || 'dev-only-secret',
+    store: buildSessionStore(),
+    name: 'sid',
+    secret: sessionSecret,
     resave: false,
     saveUninitialized: false,
-    cookie: { httpOnly: true, maxAge: 1000 * 60 * 60 * 2 } // 2 hours
+    cookie: { httpOnly: true, sameSite: 'lax', secure: isProduction, maxAge: 1000 * 60 * 60 * 2 } // 2 hours
   })
 );
+
+// Re-check the user's account on every request (deactivation and role changes apply at once)
+app.use(refreshUser);
 
 // Values available in every view
 app.use((req, res, next) => {
@@ -58,6 +94,9 @@ app.use((req, res, next) => {
   next();
 });
 
+// Every POST must carry the session's CSRF token (runs after the view helpers so the 403 page can render)
+app.use(csrf);
+
 app.use('/', authRoutes);
 app.use('/', menuRoutes);
 app.use('/', orderRoutes);
@@ -72,5 +111,4 @@ app.use((err, req, res, next) => {
   res.status(500).render('error', { code: 500, message: 'Something went wrong on our side.' });
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Cafeteria Pre-order System running at http://localhost:${PORT}`));
+module.exports = app;

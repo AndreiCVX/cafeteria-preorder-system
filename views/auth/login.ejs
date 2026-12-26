@@ -12,7 +12,7 @@
         <div class="notice notice-danger" role="alert"><ul><% errors.forEach(function(e){ %><li><%= e %></li><% }) %></ul></div>
       <% } %>
       <h2>Log in</h2>
-      <form method="POST" action="/login" novalidate>
+      <form method="POST" action="/login" novalidate><input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <div class="field">
           <label for="email">Email</label>
           <input id="email" type="email" name="email" autocomplete="email" value="<%= old.email || '' %>" required>

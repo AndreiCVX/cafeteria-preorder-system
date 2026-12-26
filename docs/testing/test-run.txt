@@ -1,0 +1,10 @@
+NOT RUN YET.
+
+Run these on your own machine with MySQL (XAMPP) running, after the setup in the README (Testing):
+
+    npx vitest run --reporter=verbose
+
+Paste the full output here. Then run the same command a second time straight away and paste that too:
+the second run must also pass, because the reset script rebuilds cafeteria_preorder_test every time.
+
+Do not paste output from anyone else's machine into this file.

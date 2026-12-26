@@ -43,7 +43,7 @@
             <% if (i.description) { %><p class="dish-desc"><%= i.description %></p><% } %>
           </div>
           <% if (isCustomer) { %>
-            <form class="dish-add" method="POST" action="/cart/add" data-keep-scroll>
+            <form class="dish-add" method="POST" action="/cart/add" data-keep-scroll><input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <input type="hidden" name="menu_item_id" value="<%= i.id %>">
               <div class="stepper">
                 <button type="button" data-step="-1" aria-label="One less">&minus;</button>

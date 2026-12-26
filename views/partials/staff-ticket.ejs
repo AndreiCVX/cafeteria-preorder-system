@@ -22,7 +22,7 @@
         <strong><%= peso(o.total) %></strong>
         <div class="actions">
           <% transitions[o.status].forEach(function(next){ %>
-            <form method="POST" action="/staff/orders/<%= o.id %>/status" <% if (next === 'cancelled') { %>data-confirm="Cancel order #<%= o.id %>?"<% } %>>
+            <form method="POST" action="/staff/orders/<%= o.id %>/status" <% if (next === 'cancelled') { %>data-confirm="Cancel order #<%= o.id %>?"<% } %>><input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <input type="hidden" name="status" value="<%= next %>">
               <button class="btn btn-sm <%= next === 'cancelled' ? 'btn-danger' : 'btn-primary' %>"><%= actionLabel[next] %></button>
             </form>

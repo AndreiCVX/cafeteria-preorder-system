@@ -47,7 +47,7 @@
       <% if (o.status === 'pending') { %>
         <div class="slip-foot">
           <span class="muted small">You can cancel until the kitchen starts.</span>
-          <form method="POST" action="/orders/<%= o.id %>/cancel" data-confirm="Cancel order #<%= o.id %>?">
+          <form method="POST" action="/orders/<%= o.id %>/cancel" data-confirm="Cancel order #<%= o.id %>?"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <button class="btn btn-danger btn-sm">Cancel order</button>
           </form>
         </div>

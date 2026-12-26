@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const { orderTotal } = require('../lib/validation');
 
 // Allowed status changes (staff)
 const TRANSITIONS = {
@@ -15,7 +16,7 @@ exports.create = async (userId, pickupTime, notes, items) => {
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();
-    const total = items.reduce((sum, i) => sum + i.unit_price * i.quantity, 0);
+    const total = orderTotal(items);
     const [r] = await conn.query(
       'INSERT INTO orders (user_id, pickup_time, notes, total) VALUES (?, ?, ?, ?)',
       [userId, pickupTime, notes || null, total.toFixed(2)]

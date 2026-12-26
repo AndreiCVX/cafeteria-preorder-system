@@ -16,7 +16,7 @@
         <td><%= i.category %></td>
         <td><%= peso(i.price) %></td>
         <td>
-          <form method="POST" action="/staff/menu/<%= i.id %>/toggle">
+          <form method="POST" action="/staff/menu/<%= i.id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <button class="switch <%= i.is_available ? 'on' : '' %>" aria-pressed="<%= i.is_available ? 'true' : 'false' %>">
               <span class="track-s"></span><%= i.is_available ? 'Available' : 'Sold out' %>
             </button>
@@ -25,7 +25,7 @@
         <td>
           <div class="row-actions">
             <a class="btn btn-ghost btn-sm" href="/staff/menu/<%= i.id %>/edit">Edit</a>
-            <form method="POST" action="/staff/menu/<%= i.id %>/delete" data-confirm="Delete <%= i.name %>? This cannot be undone.">
+            <form method="POST" action="/staff/menu/<%= i.id %>/delete" data-confirm="Delete <%= i.name %>? This cannot be undone."><input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <button class="btn btn-danger btn-sm">Delete</button>
             </form>
           </div>

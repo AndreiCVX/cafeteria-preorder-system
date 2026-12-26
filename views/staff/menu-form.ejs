@@ -2,7 +2,7 @@
 <% const val = function(k){ return (old && old[k] !== undefined) ? old[k] : (item ? item[k] : ''); }; %>
 <div class="page-head"><h1><%= item ? 'Edit menu item' : 'Add menu item' %></h1></div>
 <section class="panel form-panel">
-  <form method="POST" action="<%= action %>" novalidate>
+  <form method="POST" action="<%= action %>" novalidate><input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <div class="field">
       <label for="name">Name</label>
       <input id="name" type="text" name="name" value="<%= val('name') %>" required>
