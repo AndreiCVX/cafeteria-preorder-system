@@ -1,0 +1,12 @@
+const { defineConfig } = require('vitest/config');
+require('dotenv').config({ path: '.env.test' });
+
+module.exports = defineConfig({
+  test: {
+    globals: true,
+    environment: 'node',
+    globalSetup: ['./tests/setup/reset-test-db.js'],
+    setupFiles: ['./tests/setup/guard.js'],
+    fileParallelism: false // test files share one database: run them one at a time
+  }
+});
