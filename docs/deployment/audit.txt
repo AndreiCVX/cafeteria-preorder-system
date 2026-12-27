@@ -1,0 +1,20 @@
+PRE-DEPLOYMENT AUDIT  (step 5)
+Part 1 was run in the assistant's sandbox on the repository history at commit 7c475a8. Parts 2 and 3 have NOT been run: they need the internet and your machine. Run all three yourself and replace this file with the real output.
+
+$ git log -p | grep -iE "password|secret|token|api[_-]?key" | head
++DB_PASSWORD=
++SESSION_SECRET=change_this_to_a_long_random_string
++- [ ] No secrets or credentials committed
++- Passwords hashed with bcrypt; all data stored in MySQL
++| `DB_USER`, `DB_PASSWORD` | MySQL credentials (XAMPP default: `root`, empty password) |
++| `SESSION_SECRET` | Long random string used to sign session cookies |
++3. Create the test accounts (passwords are hashed with bcrypt):
++| Role | Email | Password |
++- No CSRF tokens on forms (a possible future improvement: `csurf`-style protection).
++- No email notifications or password reset.
+
+$ npm audit --audit-level=high
+NOT RUN yet
+
+$ npm ci --omit=dev && npm start
+NOT RUN yet
